@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบติดตามหนังสือให้ความยินยอมระยะเวลาการซ่อม | INDARA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Toast (Top-Right) -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ========== LOGIN VIEW (e-Claim Mood & Feel in INDARA Green) ========== -->
+  <main id="loginView" class="login-page no-print">
+    <header class="login-banner">
+      <div class="login-banner-left">
+        <img src="assets/indara_logo.png" alt="INDARA Insurance" class="login-banner-logo" />
+      </div>
+      <div class="login-banner-right">
+        <div class="login-banner-text">
+          <div class="login-banner-title">ระบบติดตามหนังสือให้ความยินยอมระยะเวลาการซ่อม</div>
+          <div class="login-banner-sub">INDARA Insurance Public Company Limited</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="login-main">
+      <div class="login-split">
+        <div class="login-brand-side">
+          <img src="assets/indara_logo.png" alt="INDARA" class="login-center-logo" />
+          <p class="login-brand-caption">Consent &amp; Repair Delay Tracking</p>
+        </div>
+
+        <div class="login-divider"></div>
+
+        <form id="loginForm" class="login-form-side" autocomplete="off">
+          <div class="pill-field">
+            <select id="loginDept" required aria-label="ส่วนงาน">
+              <option value="">เลือกส่วนงาน</option>
+            </select>
+          </div>
+
+          <div class="pill-field">
+            <select id="loginName" required disabled aria-label="ชื่อ-สกุล">
+              <option value="">เลือกชื่อ-สกุล</option>
+            </select>
+          </div>
+
+          <div class="pill-field pill-pass-wrap">
+            <input type="password" id="loginPassword" placeholder="รหัสผ่าน" aria-label="รหัสผ่าน" />
+            <button type="button" id="togglePassBtn" class="eye-btn" title="แสดง/ซ่อนรหัสผ่าน" aria-label="แสดงหรือซ่อนรหัสผ่าน">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+
+          <div id="firstLoginHint" class="login-hint hidden">
+            เข้าครั้งแรกไม่ต้องกรอกรหัสผ่าน กดเข้าสู่ระบบเพื่อตั้งรหัส
+          </div>
+          <div id="loginError" class="login-err hidden"></div>
+
+          <div class="login-forgot-wrap">
+            <button type="button" id="forgotPassBtn" class="btn-link">ลืมรหัสผ่าน ?</button>
+          </div>
+
+          <button type="submit" id="loginBtn" class="btn-login-pill">LOGIN</button>
+        </form>
+      </div>
+    </section>
+
+    <footer class="login-bottom-bar">
+      <span>© 2026 บริษัท อินทรประกันภัย จำกัด (มหาชน) สงวนลิขสิทธิ์</span>
+      <span>ติดต่อสอบถาม โทร. 02-631-1314 ต่อ 5752</span>
+    </footer>
+  </main>
+
+  <!-- ========== APP SHELL (e-Claim Mood & Feel in INDARA Green + Warm Accent Bar) ========== -->
+  <div id="appView" class="app-shell hidden no-print">
+    <!-- Top Hero Banner matching Login & e-Claim -->
+    <header class="app-banner no-print">
+      <div class="app-banner-left">
+        <img src="assets/indara_logo.png" alt="INDARA" class="app-banner-logo" />
+      </div>
+      <div class="app-banner-right">
+        <span class="app-banner-title">ระบบติดตามหนังสือให้ความยินยอมระยะเวลาการซ่อม</span>
+      </div>
+    </header>
+
+    <!-- Compact User Info Strip (expands with job info when inside Detail View) -->
+    <div class="info-strip no-print">
+      <div class="info-strip-item">
+        <span>ชื่อผู้ใช้ระบบ</span>
+        <strong id="userChipName" class="info-link">-</strong>
+      </div>
+      <div class="info-strip-item">
+        <span>บริษัท / บ.ประกัน</span>
+        <strong class="info-link">บริษัท อินทรประกันภัย จำกัด (มหาชน)</strong>
+      </div>
+      <div class="info-strip-item">
+        <span>ส่วนงาน</span>
+        <strong id="userChipMeta" class="info-link">-</strong>
+      </div>
+      <div id="stripJobEclaim" class="info-strip-item hidden">
+        <span>เลขที่ E-Claim</span>
+        <strong id="stripEclaimVal" class="info-link">-</strong>
+      </div>
+      <div id="stripJobPlate" class="info-strip-item hidden">
+        <span>ทะเบียนรถ</span>
+        <strong id="stripPlateVal" class="info-link">-</strong>
+      </div>
+      <div id="stripJobClaim" class="info-strip-item hidden">
+        <span>เลขที่เคลม</span>
+        <strong id="stripClaimVal" class="info-link">-</strong>
+      </div>
+      <div class="info-strip-item info-strip-right">
+        <button id="logoutBtn" class="info-logout-link">ออกจากระบบ</button>
+      </div>
+    </div>
+
+    <!-- Warm Orange/Gold Navigation Bar (e-Claim inspired) -->
+    <nav class="accent-nav no-print">
+      <button type="button" id="navHomeBtn" class="accent-nav-item">กลับหน้าแรก</button>
+      <span class="accent-sep">|</span>
+      <button type="button" id="navRefreshBtn" class="accent-nav-item">รีเฟรชข้อมูล</button>
+      <span class="accent-sep">|</span>
+      <button type="button" id="navPasteBtn" class="accent-nav-item">วางข้อมูล e-Claim</button>
+      <span class="accent-sep">|</span>
+      <button type="button" id="navClearBtn" class="accent-nav-item">Clear ค้นหา</button>
+    </nav>
+
+    <!-- ===== DASHBOARD SUB-VIEW ===== -->
+    <main id="dashboardView" class="container no-print">
+      <!-- Multi-Field Search Bar -->
+      <section class="search-panel">
+        <form id="searchForm" class="search-grid" autocomplete="off">
+          <div class="s-field">
+            <label for="sEclaimNo">เลขที่ e-Claim</label>
+            <input type="text" id="sEclaimNo" />
+          </div>
+          <div class="s-field">
+            <label for="sClaimNo">เลขที่เคลม</label>
+            <input type="text" id="sClaimNo" />
+          </div>
+          <div class="s-field">
+            <label for="sReportNo">เลขที่รับแจ้ง</label>
+            <input type="text" id="sReportNo" />
+          </div>
+          <div class="s-field">
+            <label for="sPlate">ทะเบียนรถ</label>
+            <input type="text" id="sPlate" />
+          </div>
+          <div class="s-field s-field-wide">
+            <label for="sGarage">ชื่ออู่/ศูนย์</label>
+            <input type="text" id="sGarage" />
+          </div>
+          <div class="s-actions">
+            <button type="submit" class="btn btn-primary btn-sm">ค้นหา</button>
+            <button type="button" id="clearSearchBtn" class="btn btn-ghost btn-sm">ล้างค่า</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="summary-heading">สรุปรายการหนังสือให้ความยินยอมระยะเวลาการซ่อม</div>
+
+      <!-- Compact Centered INBOX / OUTBOX Panels -->
+      <section class="boxes-grid">
+        <div class="inbox-col">
+          <div class="inbox-dept-wrap">
+            <select id="deptFilter" aria-label="ส่วนงาน">
+              <option value="__ALL__">ทั้งหมดในบริษัท</option>
+            </select>
+          </div>
+          <div class="box-panel">
+            <div class="box-pill">INBOX</div>
+            <div class="box-body">
+              <button type="button" class="box-row" data-status-filter="pending_ok">
+                <span>รออู่ดำเนินการ ไม่เกิน 7 วัน</span>
+                <span id="kpiPendingOk" class="box-count count-amber">0</span>
+              </button>
+              <button type="button" class="box-row box-row-alt" data-status-filter="pending_overdue">
+                <span>รออู่ดำเนินการ เกิน 7 วัน</span>
+                <span id="kpiPendingOverdue" class="box-count count-red">0</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="box-panel">
+          <div class="box-pill box-pill-out">OUTBOX</div>
+          <div class="box-body">
+            <button type="button" class="box-row" data-status-filter="garage_done">
+              <span>อู่ดำเนินการแล้ว</span>
+              <span id="kpiGarageDone" class="box-count count-blue">0</span>
+            </button>
+            <button type="button" class="box-row box-row-alt" data-status-filter="sent_customer">
+              <span>ส่งเอกสารให้ลูกค้าแล้ว</span>
+              <span id="kpiSentCustomer" class="box-count count-green">0</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Single-Row Compact Table (10 columns, no รุ่นรถ / เลข สร. / เลขที่เคลม / ส่วนงาน) -->
+      <section class="table-card">
+        <div class="table-meta">
+          <div class="table-meta-left">
+            <strong id="tableCountText">แสดง 0 รายการ</strong>
+            <span id="activeFilterPill" class="filter-pill hidden"></span>
+          </div>
+          <span class="muted">คลิกแถวรายการเพื่อดูรายละเอียดหรือจัดการ</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>วันที่/เวลา</th>
+                <th>อายุงาน</th>
+                <th>เลขที่ E-Claim</th>
+                <th>เลขที่รับแจ้ง</th>
+                <th>ทะเบียน</th>
+                <th>ยี่ห้อ</th>
+                <th>ชื่ออู่/ศูนย์</th>
+                <th>สถานะเคลม</th>
+                <th>ผู้บันทึก</th>
+                <th>สถานะเอกสาร</th>
+              </tr>
+            </thead>
+            <tbody id="jobsTbody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty-state hidden">
+          <p>ยังไม่มีรายการงาน</p>
+        </div>
+        <div class="table-footer-bar">
+          <span id="tablePageInfo" class="muted small">แสดงทั้งหมด 0 รายการ</span>
+          <label class="sort-toggle">
+            <input type="checkbox" id="sortOldestFirst" />
+            <span>แสดงงานจากเก่าไปใหม่</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Floating Action Button (+) Bottom-Right -->
+      <button type="button" id="openPasteFab" class="fab" title="เพิ่ม / วางข้อมูลจาก e-Claim" aria-label="วางข้อมูลจาก e-Claim">+</button>
+    </main>
+
+    <!-- ===== FULL-PAGE DETAIL / EDIT VIEW (e-Claim Classic Mood & Feel + Comments) ===== -->
+    <main id="detailView" class="container no-print hidden">
+      <section class="ec-detail-panel">
+        <!-- Blue/green-underlined summary header grid like e-Claim -->
+        <div class="ec-summary-grid">
+          <div class="ec-kv"><span>เลขที่ E-Claim</span><strong id="sumEclaim" class="ec-val">-</strong></div>
+          <div class="ec-kv"><span>เลขที่เคลม</span><strong id="sumClaim" class="ec-val">-</strong></div>
+          <div class="ec-kv"><span>เลขที่รับแจ้ง</span><strong id="sumReport" class="ec-val">-</strong></div>
+          <div class="ec-kv"><span>วันที่/เวลา</span><strong id="sumDate" class="ec-val">-</strong></div>
+          <div class="ec-kv"><span>ทะเบียนรถ</span><strong id="sumPlate" class="ec-val">-</strong></div>
+          <div class="ec-kv"><span>ยี่ห้อ / รุ่น</span><strong id="sumVehicle" class="ec-val">-</strong></div>
+          <div class="ec-kv"><span>ชื่อผู้บันทึก</span><strong id="sumCreator" class="ec-val">-</strong></div>
+          <div class="ec-kv"><span>สถานะเอกสาร</span><span id="detailStatusBadge" class="badge">-</span></div>
+          <div class="ec-kv ec-kv-wide"><span>อู่/ศูนย์ซ่อม</span><strong id="sumGarage" class="ec-val">-</strong></div>
+          <div class="ec-kv"><span>เลข สร.</span><strong id="sumDocNo" class="ec-val">-</strong></div>
+        </div>
+
+        <!-- Edit Details Block -->
+        <form id="detailEditForm" class="ec-section-box" autocomplete="off">
+          <div class="ec-box-bar">
+            <span>ข้อมูลรายการงาน</span>
+            <span id="detailEditHint" class="ec-box-bar-sub"></span>
+          </div>
+          <div class="ec-box-body">
+            <input type="hidden" id="editJobId" />
+            <div class="form-grid-4">
+              <div class="field">
+                <label>วันที่/เวลา</label>
+                <input type="text" id="editEclaimDateRaw" class="val-blue" required />
+              </div>
+              <div class="field">
+                <label>เลขที่ E-Claim</label>
+                <input type="text" id="editEclaimNo" class="val-blue" required />
+              </div>
+              <div class="field">
+                <label>เลขที่เคลม</label>
+                <input type="text" id="editClaimNo" class="val-blue" />
+              </div>
+              <div class="field">
+                <label>เลขที่รับแจ้ง</label>
+                <input type="text" id="editReportNo" class="val-blue" />
+              </div>
+              <div class="field">
+                <label>ทะเบียน</label>
+                <input type="text" id="editPlate" class="val-blue" />
+              </div>
+              <div class="field">
+                <label>ยี่ห้อ</label>
+                <input type="text" id="editBrand" class="val-blue" />
+              </div>
+              <div class="field">
+                <label>รุ่น</label>
+                <input type="text" id="editModel" class="val-blue" />
+              </div>
+              <div class="field">
+                <label>สถานะเคลม</label>
+                <input type="text" id="editClaimStatus" class="val-blue" />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label>ชื่ออู่/ศูนย์</label>
+                <input type="text" id="editGarage" class="val-blue" />
+              </div>
+              <div class="field">
+                <label>หมายเหตุ</label>
+                <input type="text" id="editNote" class="val-blue" placeholder="ระบุหมายเหตุ (ถ้ามี)" />
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Comments Module (e-Claim Style, Saved to Sheet!) -->
+        <section class="ec-section-box">
+          <div class="ec-box-bar">
+            <span>ความคิดเห็น</span>
+          </div>
+          <table class="ec-comment-table">
+            <thead>
+              <tr>
+                <th style="width:150px;">วันที่/เวลา</th>
+                <th style="width:180px;">ชื่อผู้บันทึกความคิดเห็น</th>
+                <th>ข้อความ</th>
+              </tr>
+            </thead>
+            <tbody id="commentsTbody"></tbody>
+          </table>
+          <form id="commentForm" class="ec-comment-composer" autocomplete="off">
+            <label class="ec-multiline-toggle">
+              <input type="checkbox" id="commentMultiline" />
+              <span>เพิ่มความคิดเห็นมากกว่า 1 บรรทัด</span>
+            </label>
+            <div class="ec-comment-input-row">
+              <input type="text" id="commentInputSingle" class="ec-comment-input val-blue" placeholder="พิมพ์บันทึกหรือความคิดเห็น..." />
+              <textarea id="commentInputMulti" class="ec-comment-input val-blue hidden" rows="3" placeholder="พิมพ์บันทึกหรือความคิดเห็นหลายบรรทัด..."></textarea>
+              <button type="submit" id="commentSaveBtn" class="ec-btn">บันทึก</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Classic e-Claim Tactile Bottom Button Rows -->
+        <div class="ec-action-bar">
+          <div class="ec-btn-row">
+            <span class="ec-btn-label">เปลี่ยนสถานะ:</span>
+            <div id="detailStatusButtons" class="ec-status-group">
+              <button type="button" class="ec-btn ec-status-btn" data-set-status="รออู่ดำเนินการ">รออู่ดำเนินการ</button>
+              <button type="button" class="ec-btn ec-status-btn" data-set-status="อู่ดำเนินการแล้ว">อู่ดำเนินการแล้ว</button>
+              <button type="button" class="ec-btn ec-status-btn" data-set-status="ส่งเอกสารให้ลูกค้าแล้ว">ส่งเอกสารให้ลูกค้าแล้ว</button>
+            </div>
+          </div>
+          <div class="ec-btn-row">
+            <button type="button" id="detailDocBtn" class="ec-btn ec-btn-green">ออกหนังสือให้ความยินยอม</button>
+            <button type="button" id="detailEmailBtn" class="ec-btn">คัดลอกข้อความอีเมล</button>
+            <button type="button" id="detailSaveBtn" class="ec-btn">บันทึกการแก้ไข</button>
+            <button type="button" id="detailDeleteBtn" class="ec-btn ec-btn-danger">ลบรายการ</button>
+            <button type="button" id="backToHomeBtn" class="ec-btn">← กลับหน้า Inbox / Outbox</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== FULL-PAGE CONSENT LETTER FORM VIEW (NO MODAL, WITH DRAFT SAVE!) ===== -->
+    <main id="docView" class="container no-print hidden">
+      <div class="detail-topbar">
+        <button type="button" id="docBackBtn" class="ec-btn">← ย้อนกลับหน้ารายละเอียด</button>
+        <div id="docExistingBanner" class="hint hidden"></div>
+      </div>
+
+      <section class="detail-card">
+        <div class="ec-box-bar" style="margin:-20px -24px 16px;border-radius:10px 10px 0 0;">
+          <span>กรอกข้อมูลหนังสือให้ความยินยอมและรับทราบระยะเวลาการซ่อมทรัพย์สิน</span>
+        </div>
+
+        <form id="docForm" autocomplete="off">
+          <div class="doc-job-info">
+            <div><span class="muted">ทะเบียน:</span> <strong id="docInfoPlate">-</strong></div>
+            <div><span class="muted">เลขที่เคลม:</span> <strong id="docInfoClaim">-</strong></div>
+            <div><span class="muted">เลขที่รับแจ้ง:</span> <strong id="docInfoReport">-</strong></div>
+            <div><span class="muted">อู่/ศูนย์:</span> <strong id="docInfoGarage">-</strong></div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label>วันที่ออกเอกสาร <span class="req">*</span></label>
+              <input type="date" id="docDateInput" class="val-blue" required />
+            </div>
+            <div class="field">
+              <label>ประมาณการจัดซ่อม (วันทำการ) <span class="req">*</span></label>
+              <input type="number" id="docEstDays" class="val-blue" required min="1" placeholder="เช่น 20" />
+            </div>
+            <div class="field">
+              <label>ชื่อลูกค้า / ผู้ให้ความยินยอม <span class="req">*</span></label>
+              <input type="text" id="docCustomerName" class="val-blue" required placeholder="ระบุชื่อ-สกุลลูกค้า" />
+            </div>
+            <div class="field">
+              <label>เบอร์โทรศัพท์มือถือ <span class="req">*</span></label>
+              <input type="tel" id="docPhone" class="val-blue" required placeholder="เช่น 081-234-5678" />
+            </div>
+            <div class="field">
+              <label>ในฐานะเป็น <span class="req">*</span></label>
+              <select id="docRole" class="val-blue" required>
+                <option value="">— เลือก —</option>
+                <option value="insured">ผู้เอาประกันภัย</option>
+                <option value="thirdparty">คู่กรณีของรถประกันภัย</option>
+                <option value="owner">เจ้าของ/ผู้ครอบครองทรัพย์สิน</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>ความสัมพันธ์ <span class="req">*</span></label>
+              <select id="docRelation" class="val-blue" required>
+                <option value="">— เลือก —</option>
+                <option value="owner">เจ้าของรถ</option>
+                <option value="driver">ผู้ขับขี่</option>
+                <option value="proxy">ผู้รับมอบอำนาจ/ผู้นำรถเข้าซ่อม</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>ประเภททรัพย์สิน <span class="req">*</span></label>
+            <select id="docVehicleType" class="val-blue" required>
+              <option value="">— เลือกประเภททรัพย์สิน —</option>
+              <option value="car">รถยนต์</option>
+              <option value="moto">รถจักรยานยนต์</option>
+              <option value="other">อื่นๆ</option>
+            </select>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label>เลขกรมธรรม์ <span id="docPolicyReq" class="req hidden">*</span> <span id="docPolicyOpt" class="muted">(เว้นว่างได้)</span></label>
+              <input type="text" id="docPolicyNo" class="val-blue" placeholder="เว้นว่างได้" />
+            </div>
+            <div class="field">
+              <label>หลักฐานความเสียหายฯ <span class="muted">(กรณีไม่มี/เลขรับแจ้งผิด)</span></label>
+              <input type="text" id="docDamageEvidenceNo" class="val-blue" placeholder="เว้นว่างไว้หากใช้เลขรับแจ้งปกติ" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label>ช่องทางส่งเอกสารให้ลูกค้า <span class="req">*</span></label>
+              <select id="docSendChannel" class="val-blue" required>
+                <option value="">— เลือกช่องทางส่ง —</option>
+                <option value="อีเมล">อีเมล</option>
+                <option value="จดหมายลงทะเบียน">จดหมายลงทะเบียน</option>
+                <option value="อื่นๆ">อื่นๆ (ระบุ)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>ระบุช่องทางอื่นๆ <span id="docSendChannelDetailReq" class="req hidden">*</span></label>
+              <input type="text" id="docSendChannelDetail" class="val-blue" placeholder="กรอกเมื่อเลือก 'อื่นๆ'" disabled />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>เหตุผลที่ไม่สามารถดำเนินการเสร็จภายใน 15 วัน (เลือกอย่างน้อย 1 ข้อ) <span class="req">*</span></label>
+            <div class="check-list-vertical">
+              <label><input type="checkbox" id="docR1" /> รอการจัดหา/จัดส่งอะไหล่ (ในประเทศ/นำเข้า)</label>
+              <label><input type="checkbox" id="docR2" /> สภาพความเสียหายหนัก/ซ่อมโครงสร้าง</label>
+              <label><input type="checkbox" id="docR3" /> อื่นๆ</label>
+            </div>
+            <input type="text" id="docROther" class="val-blue" placeholder="ระบุเหตุผลอื่นๆ (บังคับเมื่อติ๊ก 'อื่นๆ')" />
+          </div>
+
+          <div id="docFormError" class="alert alert-error hidden"></div>
+
+          <div class="doc-bottom-actions">
+            <button type="button" id="docCancelBtn" class="ec-btn">← ย้อนกลับ</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="docSaveDraftBtn" class="ec-btn">บันทึกร่าง (Draft)</button>
+              <button type="button" id="docOpenEmailBtn" class="ec-btn hidden">คัดลอกข้อความอีเมล</button>
+              <button type="submit" id="printDocBtn" class="ec-btn ec-btn-green">พิมพ์เอกสาร / PDF</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- Bottom App Footer Bar matching e-Claim & Login -->
+    <footer class="app-bottom-bar no-print">
+      <span>© 2026 บริษัท อินทรประกันภัย จำกัด (มหาชน) สงวนลิขสิทธิ์</span>
+      <span>ติดต่อสอบถาม โทร. 02-631-1314 ต่อ 5752</span>
+    </footer>
+  </div>
+
+  <!-- ========== MODAL: SET FIRST PASSWORD ========== -->
+  <div id="setPassModal" class="modal-backdrop hidden no-print">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>ตั้งรหัสผ่านครั้งแรก</h2>
+      </div>
+      <form id="setPassForm" class="modal-body">
+        <p class="muted" id="setPassUserText">-</p>
+        <div class="field">
+          <label for="newPass1">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+          <input type="password" id="newPass1" required minlength="4" />
+        </div>
+        <div class="field">
+          <label for="newPass2">ยืนยันรหัสผ่านใหม่</label>
+          <input type="password" id="newPass2" required minlength="4" />
+        </div>
+        <div id="setPassError" class="alert alert-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="setPassModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกรหัสผ่าน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL: PASTE FROM E-CLAIM ========== -->
+  <div id="pasteModal" class="modal-backdrop hidden no-print">
+    <div class="modal modal-xl">
+      <div class="modal-header">
+        <h2>เพิ่มรายการจากตาราง e-Claim</h2>
+        <button type="button" class="btn-icon" data-close-modal="pasteModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="pasteInput" class="paste-area" rows="4" placeholder="วางข้อมูลจากตาราง e-Claim (Ctrl+V)..."></textarea>
+        <div class="paste-toolbar">
+          <button type="button" id="parseBtn" class="btn btn-outline btn-sm">ตรวจสอบข้อมูล</button>
+          <span id="parseSummary" class="small muted"></span>
+        </div>
+
+        <div id="previewWrap" class="preview-wrap hidden">
+          <table class="data-table data-table-compact">
+            <thead>
+              <tr>
+                <th>สถานะ</th>
+                <th>วันที่/เวลา</th>
+                <th>เลขที่ E-Claim</th>
+                <th>เลขที่รับแจ้ง</th>
+                <th>ทะเบียน</th>
+                <th>ยี่ห้อ</th>
+                <th>ชื่ออู่/ศูนย์</th>
+                <th>สถานะเคลม</th>
+              </tr>
+            </thead>
+            <tbody id="previewTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="pasteModal">ยกเลิก</button>
+        <button type="button" id="savePastedBtn" class="btn btn-primary" disabled>บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL: COPY CUSTOMER EMAIL ========== -->
+  <div id="emailModal" class="modal-backdrop hidden no-print">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2>ข้อความอีเมลสำหรับส่งให้ลูกค้า</h2>
+        <button type="button" class="btn-icon" data-close-modal="emailModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>หัวข้ออีเมล (Subject)</label>
+          <input type="text" id="emailSubjectInput" class="val-blue" />
+        </div>
+        <div class="field">
+          <label>เนื้อหาอีเมล (สามารถปรับแก้ก่อนคัดลอกได้)</label>
+          <textarea id="emailBodyInput" class="paste-area val-blue" rows="11"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="emailModal">ปิด</button>
+          <button type="button" id="copyEmailBodyBtn" class="btn btn-outline">คัดลอกเฉพาะเนื้อหา</button>
+          <button type="button" id="copyEmailAllBtn" class="btn btn-primary">คัดลอกหัวข้อ + เนื้อหา</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL: SELECT SEND CHANNEL (WHEN MARKING SENT MANUALLY) ========== -->
+  <div id="sendChannelModal" class="modal-backdrop hidden no-print">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>ระบุช่องทางส่งเอกสารให้ลูกค้า</h2>
+        <button type="button" class="btn-icon" data-close-modal="sendChannelModal">&times;</button>
+      </div>
+      <form id="sendChannelForm" class="modal-body" autocomplete="off">
+        <div class="field">
+          <label>ช่องทางส่งเอกสาร <span class="req">*</span></label>
+          <select id="scChannel" class="val-blue" required>
+            <option value="">— เลือกช่องทางส่ง —</option>
+            <option value="อีเมล">อีเมล</option>
+            <option value="จดหมายลงทะเบียน">จดหมายลงทะเบียน</option>
+            <option value="อื่นๆ">อื่นๆ (ระบุ)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ระบุรายละเอียดเพิ่มเติม <span id="scDetailReq" class="req hidden">*</span></label>
+          <input type="text" id="scDetail" class="val-blue" placeholder="กรอกเมื่อเลือก 'อื่นๆ'" disabled />
+        </div>
+        <div id="scError" class="alert alert-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="sendChannelModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกสถานะ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL: PRETTY CONFIRM ========== -->
+  <div id="confirmModal" class="modal-backdrop hidden no-print">
+    <div class="modal modal-xs">
+      <div class="confirm-box">
+        <div id="confirmIcon" class="confirm-icon confirm-icon-danger">!</div>
+        <h3 id="confirmTitle">ยืนยันการดำเนินการ</h3>
+        <p id="confirmMessage" class="muted"></p>
+        <div class="confirm-actions">
+          <button type="button" id="confirmCancelBtn" class="btn btn-ghost">ยกเลิก</button>
+          <button type="button" id="confirmOkBtn" class="btn btn-danger">ยืนยันลบ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden print-only mount -->
+  <div id="printOnlyRoot" class="print-only"></div>
+
+  <script src="config.js"></script>
+  <script src="users-seed.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
