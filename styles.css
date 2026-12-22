@@ -819,7 +819,7 @@ html, body {
 .ps-sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0 0; align-items: end; }
 .ps-sig-box { text-align: center; line-height: 1.55; }
 .ps-sig-img-wrap { height: 54px; display: flex; align-items: flex-end; justify-content: center; }
-.ps-sig-img { height: 48px; object-fit: contain; }
+.ps-sig-img { display: block; height: 48px; width: auto; max-width: 170px; object-fit: contain; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
 /* ========== CLASSIC e-CLAIM DETAIL / EDIT + COMMENTS MOOD & FEEL ========== */
 .ec-detail-panel { max-width: 1180px; margin: 0 auto; }
