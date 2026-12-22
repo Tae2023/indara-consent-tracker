@@ -5,6 +5,7 @@
   const API_URL = (CFG.GAS_WEB_APP_URL || '').trim();
   const IS_LIVE = /^https:\/\/script\.google\.com\//i.test(API_URL);
   const OVERDUE_DAYS = Number(CFG.OVERDUE_DAYS || 7);
+  const SIG_CHAYAPHON_SRC = 'data:image/png;base64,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';
 
   const STATUS_PENDING = 'รออู่ดำเนินการ';
   const STATUS_GARAGE_DONE = 'อู่ดำเนินการแล้ว';
@@ -1162,6 +1163,40 @@
     if (!isOther) $(inpId).value = '';
   }
 
+  function preloadPrintAssets() {
+    [SIG_CHAYAPHON_SRC, 'assets/indara_logo.png'].forEach((u) => {
+      const img = new Image();
+      img.src = u;
+      if (typeof img.decode === 'function') img.decode().catch(() => {});
+    });
+  }
+
+  function waitForPrintImages(root) {
+    const imgs = root ? Array.from(root.querySelectorAll('img')) : [];
+    if (imgs.length === 0) return Promise.resolve();
+    const checks = imgs.map((el) => {
+      const u = el.currentSrc || el.getAttribute('src') || '';
+      if (!u) return Promise.resolve();
+      return new Promise((resolve) => {
+        const done = () => resolve();
+        const probe = new Image();
+        const finalize = () => {
+          if (typeof probe.decode === 'function') {
+            probe.decode().then(done, done);
+          } else {
+            done();
+          }
+        };
+        probe.onload = finalize;
+        probe.onerror = done;
+        probe.src = u;
+        if (probe.complete) finalize();
+      });
+    });
+    const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
+    return Promise.race([Promise.all(checks), timeout]);
+  }
+
   function renderPrintLetterHTML(job, docNo, docDate, data) {
     const chk = (on) => `<span class="ps-box${on ? ' ps-checked' : ''}">${on ? '✓' : ''}</span>`;
     const val = (t) => (t && String(t).trim()) ? `<span class="ps-val">${esc(t)}</span>` : '';
@@ -1251,7 +1286,7 @@
           <div>วันที่ ............................................</div>
         </div>
         <div class="ps-sig-box">
-          <div class="ps-sig-img-wrap"><img src="assets/sig_chayaphon.png" alt="ลายเซ็นคุณชยพล" class="ps-sig-img" /></div>
+          <div class="ps-sig-img-wrap"><img src="${SIG_CHAYAPHON_SRC}" alt="ลายเซ็นคุณชยพล" class="ps-sig-img" /></div>
           <div>ลงชื่อ ....................................................</div>
           <div>( นายชยพล หมื่นแก้ว )</div>
           <div><strong>เจ้าหน้าที่บริษัท</strong></div>
@@ -1807,7 +1842,9 @@ ${refLabel}
           state.activeDetailJob = state.activeDocJob;
         }
 
-        setTimeout(() => window.print(), 120);
+        await waitForPrintImages($('printOnlyRoot'));
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        window.print();
       } finally {
         $('printDocBtn').disabled = false;
       }
@@ -1815,6 +1852,7 @@ ${refLabel}
   }
 
   async function boot() {
+    preloadPrintAssets();
     bindEvents();
     await loadInitData();
 
